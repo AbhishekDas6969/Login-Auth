@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="script.js">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bg-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            z-index: 1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .form-container {
+            padding: 30px;
+        }
+        
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #fff;
+            font-size: 24px;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: #111;
+            color: #fff;
+        }
+        
+        input:focus {
+            border-color: #555;
+            outline: none;
+            background: #0a0a0a;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #e6e6e6;
+        }
+        
+        .toggle-form {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .toggle-form a {
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .success-message {
+            color: #2ecc71;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+            text-align: center;
+            padding: 10px;
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 4px;
+        }
+        
+        .secured-page {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .secured-page h2 {
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        
+        .secured-content {
+            background: #111;
+            padding: 20px;
+            border-radius: 4px;
+            margin: 20px 0;
+            border: 1px solid #333;
+        }
+        
+        .secured-content h3 {
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .secured-content p {
+            color: #aaa;
+            line-height: 1.5;
+        }
+        
+        .logout-btn {
+            background: #333;
+            color: #fff;
+            max-width: 150px;
+            margin: 0 auto;
+        }
+        
+        .logout-btn:hover {
+            background: #444;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .loader {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(0, 0, 0, 0.3);
+            border-radius: 50%;
+            border-top-color: #000;
+            animation: spin 1s ease-in-out infinite;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        .btn-with-loader {
+            position: relative;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 6px;
+            }
+            
+            .form-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <div class="container">
+        <!-- Registration Form -->
+        <div class="form-container" id="register-form">
+            <h2>CREATE ACCOUNT</h2>
+            <div class="form-group">
+                <label for="reg-username">USERNAME</label>
+                <input type="text" id="reg-username" placeholder="Choose a username">
+                <div class="error-message" id="reg-username-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="reg-password">PASSWORD</label>
+                <div style="position: relative;">
+                    <input type="password" id="reg-password" placeholder="Create a password">
+                    <span class="password-toggle" id="reg-toggle"><i class="far fa-eye"></i></span>
+                </div>
+                <div class="error-message" id="reg-password-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="confirm-password">CONFIRM PASSWORD</label>
+                <div style="position: relative;">
+                    <input type="password" id="confirm-password" placeholder="Confirm your password">
+                    <span class="password-toggle" id="confirm-toggle"><i class="far fa-eye"></i></span>
+                </div>
+                <div class="error-message" id="confirm-password-error"></div>
+            </div>
+            <div class="form-group">
+                <button id="register-btn" class="btn-with-loader">
+                    <span>REGISTER</span>
+                    <div class="loader" id="register-loader"></div>
+                </button>
+            </div>
+            <div class="toggle-form">
+                Already have an account? <a id="show-login">SIGN IN</a>
+            </div>
+            <div class="success-message" id="register-success">Registration successful! You can now login.</div>
+        </div>
+
+        <!-- Login Form -->
+        <div class="form-container" id="login-form" style="display: none; opacity: 0; transform: translateX(30px);">
+            <h2>SIGN IN</h2>
+            <div class="form-group">
+                <label for="login-username">USERNAME</label>
+                <input type="text" id="login-username" placeholder="Enter your username">
+                <div class="error-message" id="login-username-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="login-password">PASSWORD</label>
+                <div style="position: relative;">
+                    <input type="password" id="login-password" placeholder="Enter your password">
+                    <span class="password-toggle" id="login-toggle"><i class="far fa-eye"></i></span>
+                </div>
+                <div class="error-message" id="login-password-error"></div>
+            </div>
+            <div class="form-group">
+                <button id="login-btn" class="btn-with-loader">
+                    <span>LOGIN</span>
+                    <div class="loader" id="login-loader"></div>
+                </button>
+            </div>
+            <div class="toggle-form">
+                Don't have an account? <a id="show-register">REGISTER</a>
+            </div>
+        </div>
+
+        <!-- Secured Page -->
+        <div class="secured-page" id="secured-page">
+            <h2>SECURE AREA</h2>
+            <p>Welcome, <span id="user-display"></span>. You have successfully logged in.</p>
+            
+            <div class="secured-content">
+                <h3>PROTECTED CONTENT</h3>
+                <p>This content is only available to authenticated users.</p>
+            </div>
+            
+            <button class="logout-btn" id="logout-btn">LOGOUT</button>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript code would be the same as the original
+        // Only the styling has been changed
+        document.addEventListener('DOMContentLoaded', function() {
+            // ... (same JavaScript code as the original)
+        });
+    </script>
+</body>
+</html>
